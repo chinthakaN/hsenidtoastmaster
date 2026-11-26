@@ -116,3 +116,102 @@ function flatten_items(array $tree, int $depth = 0): array
     }
     return $out;
 }
+
+const ROLE_LABELS = [
+    'saa' => 'Sergeant at Arms', 'president' => 'President', 'tmod' => 'TMOD', 'ge' => 'General Evaluator',
+    'timer' => 'Timer', 'ah_counter' => 'Ah-Counter', 'grammarian' => 'Grammarian', 'rr_master' => 'Round Robin Master',
+    'is_host' => 'Interactive Session Host', 'tt_master' => 'Table Topics Master', 'tt_evaluator' => 'Table Topics Evaluator',
+    'speaker' => 'Speaker', 'speech_evaluator' => 'Speech Evaluator',
+];
+
+const MAX_ROLES_PER_PERSON = 2;
+
+/**
+ * Check a computed meeting for the known agenda mistakes.
+ * $assignments: [role_code, holder_key, holder_name] (non-speech roles).
+ * $speeches: as passed to compute_agenda, each with evaluators [key, name].
+ * $meeting: may hold word_of_day/word_meaning/phrase_of_day/phrase_meaning.
+ * Returns [level 'warning'|'error', code, message]; only 'error' blocks publishing.
+ */
+function validate_meeting(array $computed, int $scheduled_end_sec, array $assignments, array $speeches, array $meeting): array
+{
+    $w = [];
+    $add = function (string $level, string $code, string $msg) use (&$w) {
+        $w[] = ['level' => $level, 'code' => $code, 'message' => $msg];
+    };
+
+    if ($computed['end_sec'] > $scheduled_end_sec) {
+        $over = intdiv($computed['end_sec'] - $scheduled_end_sec, 60);
+        $add('warning', 'overrun', sprintf('Meeting ends at %s, %d min after the scheduled end of %s.',
+            fmt_time($computed['end_sec']), $over, fmt_time($scheduled_end_sec)));
+    }
+
+    foreach (flatten_items($computed['items']) as $it) {
+        if (trim((string)$it['title']) === '') {
+            $add('warning', 'empty_title', 'An agenda item has no title (starts ' . fmt_time($it['start_sec']) . ').');
+        }
+        if (($it['kind'] ?? '') === 'speech_block' && $it['needed_sec'] > $it['duration_sec']) {
+            $add('warning', 'speech_time_short', sprintf('"%s" has %s but the speeches need %s (max times plus introductions).',
+                $it['title'], fmt_dur($it['duration_sec']), fmt_dur($it['needed_sec'])));
+        }
+        if (($it['per_each_sec'] ?? null) !== null && $it['per_each_sec'] !== '' && $it['needed_sec'] !== $it['duration_sec']) {
+            $add('warning', 'per_each_mismatch', sprintf('"%s" is set to %s but %d %s × %s = %s.',
+                $it['title'], fmt_dur($it['duration_sec']), (int)$it['per_each_count'],
+                ROLE_LABELS[$it['per_each_role']] ?? $it['per_each_role'], fmt_dur((int)$it['per_each_sec']), fmt_dur((int)$it['needed_sec'])));
+        }
+    }
+
+    $present = array_column($assignments, 'role_code');
+    $missing = array_diff(REQUIRED_ROLES, $present);
+    if ($missing) {
+        $add('warning', 'role_missing', 'No one assigned as: ' . implode(', ', array_map(fn($r) => ROLE_LABELS[$r], $missing)) . '.');
+    }
+
+    // Count roles per person, speeches and speech evaluations included.
+    $count = [];
+    $names = [];
+    $tally = function (string $key, string $name, string $role) use (&$count, &$names) {
+        if ($key === '' || $key === 'g:') {
+            return;
+        }
+        $count[$key][] = $role;
+        $names[$key] = $name;
+    };
+    foreach ($assignments as $a) {
+        $tally($a['holder_key'], $a['holder_name'], ROLE_LABELS[$a['role_code']] ?? $a['role_code']);
+    }
+    foreach ($speeches as $s) {
+        $tally($s['speaker_key'], $s['speaker_name'], 'Speaker');
+        if (empty($s['evaluators'])) {
+            $add('warning', 'no_evaluator', sprintf('%s\'s speech (%s) has no evaluator.', $s['speaker_name'], $s['level_project']));
+        }
+        foreach ($s['evaluators'] ?? [] as $e) {
+            $tally($e['key'], $e['name'], 'Speech Evaluator');
+            if ($e['key'] === $s['speaker_key']) {
+                $add('error', 'self_evaluation', sprintf('%s is set to evaluate their own speech.', $s['speaker_name']));
+            }
+        }
+    }
+    foreach ($count as $key => $roles) {
+        if (count($roles) > MAX_ROLES_PER_PERSON) {
+            $add('warning', 'role_overload', sprintf('%s holds %d roles: %s.', $names[$key], count($roles), implode(', ', $roles)));
+        }
+    }
+
+    foreach ([['word_of_day', 'word_meaning', 'Word of the Day'], ['phrase_of_day', 'phrase_meaning', 'Phrase of the Day']] as [$f, $m, $label]) {
+        if (trim((string)($meeting[$f] ?? '')) !== '' && trim((string)($meeting[$m] ?? '')) === '') {
+            $add('warning', 'incomplete_language', "$label has no meaning.");
+        }
+    }
+    return $w;
+}
+
+function has_errors(array $warnings): bool
+{
+    foreach ($warnings as $w) {
+        if ($w['level'] === 'error') {
+            return true;
+        }
+    }
+    return false;
+}
