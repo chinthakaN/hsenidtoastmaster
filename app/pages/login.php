@@ -8,7 +8,7 @@ if (is_post()) {
     $email = post('email');
     $error = attempt_login($email, (string)($_POST['password'] ?? ''));
     if ($error === null) {
-        flash('success', 'Welcome back, ' . current_user()['name'] . '.');
+        flash('success', 'Welcome back, ' . current_user(true)['name'] . '.');
         redirect(is_admin() ? 'admin' : 'home');
     }
 }

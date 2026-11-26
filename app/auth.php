@@ -26,10 +26,10 @@ function start_session(): void
     session_start();
 }
 
-function current_user(): ?array
+function current_user(bool $reload = false): ?array
 {
     static $user = false;
-    if ($user !== false) {
+    if ($user !== false && !$reload) {
         return $user;
     }
     $id = (int)($_SESSION['uid'] ?? 0);

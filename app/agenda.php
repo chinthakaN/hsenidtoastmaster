@@ -35,7 +35,7 @@ function compute_agenda(int $start_sec, array $items, array $speeches): array
                 $need = 0;
                 $it['speeches'] = [];
                 foreach ($speeches as $s) {
-                    $s['start_sec'] = $t + $need;
+                    $s['start_sec'] = $t + $need + (int)($it['intro_sec'] ?? 0); // intro comes before each speech
                     $s['cards'] = speech_cards((int)$s['min_minutes'], (int)$s['max_minutes']);
                     $it['speeches'][] = $s;
                     $need += (int)$s['max_minutes'] * 60 + (int)($it['intro_sec'] ?? 0);

@@ -76,6 +76,7 @@ t('test_speech_block_need', function () {
     eq($r['items'][0]['needed_sec'], 2100);
     eq($r['items'][0]['duration_sec'], 2100);
     eq(count($r['items'][0]['speeches']), 4);
+    eq(array_column($r['items'][0]['speeches'], 'start_sec'), [120, 600, 1140, 1680], 'each speech starts after its intro');
 });
 
 t('test_empty_speech_block', function () {
