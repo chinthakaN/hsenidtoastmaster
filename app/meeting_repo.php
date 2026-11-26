@@ -292,6 +292,23 @@ function approved_members(): array
     return $m ??= q_all("SELECT id, name FROM users WHERE status = 'approved' ORDER BY name");
 }
 
+/** Name of any user (approved or not), for keeping existing picks visible. */
+function member_name(int $id): ?string
+{
+    static $cache = [];
+    if (!array_key_exists($id, $cache)) {
+        $cache[$id] = q_val('SELECT name FROM users WHERE id = ?', [$id]);
+    }
+    return $cache[$id];
+}
+
+/** Officers for printed agendas. Phone numbers only where the officer agreed, unless an admin is printing. */
+function officers_for_agenda(): array
+{
+    $phone = is_admin() ? 'phone' : 'IF(show_phone_public = 1, phone, NULL) AS phone';
+    return q_all("SELECT title, display_name, $phone FROM club_officers WHERE display_name <> '' ORDER BY sort_order, id");
+}
+
 /** Names of who holds a role, joined for printing. */
 function holders_text(array $holders, ?string $role): string
 {

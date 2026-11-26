@@ -18,7 +18,7 @@ if (is_post()) {
         $errors[] = 'Contact email is not valid.';
     }
     foreach (['website_url', 'instagram_url'] as $uf) {
-        if ($v[$uf] !== '' && !preg_match('~^https?://~i', $v[$uf])) {
+        if ($v[$uf] !== '' && !is_http_url($v[$uf])) {
             $errors[] = 'Links must start with http:// or https://.';
         }
     }

@@ -32,6 +32,9 @@ if (is_post()) {
                 if (!DateTime::createFromFormat('Y-m-d', $date) || !preg_match('/^\d{1,2}:\d{2}(:\d{2})?$/', $start)) {
                     throw new InvalidArgumentException('Enter a valid date and start time.');
                 }
+                if (post('online_link') !== '' && !is_http_url(post('online_link'))) {
+                    throw new InvalidArgumentException('The online meeting link must start with https:// (or http://).');
+                }
                 $banner = save_upload('banner_image');
                 q('UPDATE meetings SET number = ?, meeting_date = ?, start_time = ?, meeting_type = ?, theme = ?, venue = ?, online_allowed = ?, online_link = ? WHERE id = ?', [
                     $num, $date, $start, post('meeting_type') ?: 'Regular', post('theme') ?: null, post('venue') ?: null,

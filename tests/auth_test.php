@@ -34,3 +34,12 @@ t('test_holder_key', function () {
     eq(holder_key(7, null), 'u:7');
     eq(holder_key(null, '  Ann Perera '), 'g:ann perera');
 });
+
+t('test_is_http_url', function () {
+    ok(is_http_url('https://meet.google.com/abc'));
+    ok(is_http_url('http://example.com'));
+    ok(!is_http_url('javascript:alert(document.cookie)'));
+    ok(!is_http_url(' JavaScript:alert(1)'));
+    ok(!is_http_url('data:text/html,x'));
+    ok(!is_http_url(''));
+});

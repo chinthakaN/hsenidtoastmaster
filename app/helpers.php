@@ -159,6 +159,12 @@ function save_upload(string $field, int $maxBytes = 2 * 1024 * 1024): ?string
     return $name;
 }
 
+/** True only for http:// or https:// links (blocks javascript:, data: and other schemes in href). */
+function is_http_url(string $s): bool
+{
+    return (bool)preg_match('~^https?://[^\s]+$~i', $s) && filter_var($s, FILTER_VALIDATE_URL) !== false;
+}
+
 /** Holder key used by validation: "u:<id>" for members, "g:<name>" for guests. */
 function holder_key(?int $userId, ?string $guest): string
 {

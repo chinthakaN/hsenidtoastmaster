@@ -8,8 +8,15 @@ function holder_picker(string $name, ?int $uid, ?string $guest, string $label = 
     $isGuest = !$uid && trim((string)$guest) !== '';
     $h = '<span class="picker"><select name="' . e($name) . '[pick]" data-guest="' . $id . '" aria-label="' . e($label) . '">';
     $h .= '<option value="">— none —</option>';
+    $found = false;
     foreach (approved_members() as $m) {
-        $h .= '<option value="' . (int)$m['id'] . '"' . ((int)$uid === (int)$m['id'] ? ' selected' : '') . '>' . e($m['name']) . '</option>';
+        $sel = (int)$uid === (int)$m['id'];
+        $found = $found || $sel;
+        $h .= '<option value="' . (int)$m['id'] . '"' . ($sel ? ' selected' : '') . '>' . e($m['name']) . '</option>';
+    }
+    if ($uid && !$found && ($name = member_name((int)$uid)) !== null) {
+        // Keep people who are no longer approved, so saving the form doesn't silently drop them.
+        $h .= '<option value="' . (int)$uid . '" selected>' . e($name) . ' (no longer active)</option>';
     }
     $h .= '<option value="guest"' . ($isGuest ? ' selected' : '') . '>Guest / not on website…</option></select>';
     $h .= '<input id="' . $id . '" name="' . e($name) . '[guest]" value="' . e($guest) . '" placeholder="Guest name"' . ($isGuest ? '' : ' hidden') . ' aria-label="' . e($label) . ' name" style="margin-top:4px"></span>';

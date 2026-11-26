@@ -5,3 +5,4 @@ uploads/*
 *.zip
 dist/
 .superpowers/
+!uploads/.htaccess
