@@ -1,0 +1,19 @@
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Force HTTPS once the certificate is in place
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # Block internal folders and files
+  RewriteRule ^(app|install|tests|docs|\.superpowers)(/|$) - [F,L]
+  RewriteRule ^(config(\.live|\.sample)?\.php|build\.ps1|README\.md)$ - [F,L]
+</IfModule>
+
+<FilesMatch "^(config.*\.php|.*\.sql|.*\.md|build\.ps1)$">
+  Require all denied
+</FilesMatch>
