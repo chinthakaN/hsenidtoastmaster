@@ -1,0 +1,7 @@
+config.php
+config.live.php
+uploads/*
+!uploads/.gitkeep
+*.zip
+dist/
+.superpowers/
