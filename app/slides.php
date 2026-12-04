@@ -15,6 +15,11 @@ function slide_errors(array $in): array
 {
     $v = fn(string $k) => trim((string)($in[$k] ?? ''));
     $err = [];
+    foreach (['heading', 'body', 'button_label', 'button_url'] as $k) {
+        if (!mb_check_encoding($v($k), 'UTF-8')) {
+            return ['The text contains characters that could not be read. Please retype it.'];
+        }
+    }
     if (mb_strlen($v('heading')) > 120) {
         $err[] = 'The heading can be at most 120 characters.';
     }

@@ -24,3 +24,4 @@ t('status_values', function () use ($s) {
     eq(slide_status($s(0, null, '2026-12-03'), '2026-12-04'), 'hidden');
     eq(slide_status($s('1'), '2026-12-04'), 'showing');
 });
+t('slide_errors_invalid_utf8', fn() => ok(in_array('The text contains characters that could not be read. Please retype it.', slide_errors(['heading' => "Contest \x96 12 Dec"] + $base), true)));
