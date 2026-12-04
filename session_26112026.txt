@@ -1,0 +1,174 @@
+hSenid Toastmasters Club Website - Session notes
+Date: 26 Nov 2026
+Folder: D:\Project\Toastmaster
+Git: new local repository, branch feature/site (main holds the docs commit). Nothing pushed anywhere.
+
+==================================================================
+1. WHAT WAS ASKED
+==================================================================
+1) Analyse "hSenid Toastmasters Club Website - Agenda Analysis & Low-Level Design.docx".
+2) Develop the website in D:\Project\Toastmaster.
+3) Host it on the cPanel account at ethan.nodebuckethost.com, using MySQL database lamoyanl_Toastmaster (user lamoyanl_TMS).
+4) Publish it on the domain hsenidtoastmaster.com.lk.
+Choices made by the user:
+ - Build approach: plain PHP 8 + MySQL, no framework (option 1)
+ - Design doc: approved
+ - Execution: Claude builds everything in this session, with one review at the end
+
+==================================================================
+2. ANALYSIS OF THE DOCUMENT (summary)
+==================================================================
+- The analysis half is sound. The agenda arithmetic was re-checked:
+  * The 15 agenda steps chain correctly. Total is 119.5 min against a 90-min slot (30-min overrun is real).
+  * Evaluation Session sub-items add up to 29:00, not 32:00.
+  * Speeches need 35 min (27 min of speaking + 8 min of introductions), not 24.
+  * Ice Breaker timing cards should be 4/5/6.
+- Gaps in the document:
+  * The title says "Low-Level Design", but there is none: no data model, screens, API, tech stack or export method.
+  * Tables are missing for members/users, templates, role types and approval status.
+  * "Identical to Meeting 66" contradicts the fixes it proposes.
+  * No admin roles are defined.
+  * Rules for rounding, warnings and role overlap are undefined.
+  * Publishing officers' phone numbers on a public site is a privacy issue.
+  * The byline is a placeholder ("@Someone").
+
+==================================================================
+3. DOCUMENTS CREATED
+==================================================================
+- Design spec:  docs\superpowers\specs\2026-11-26-toastmasters-website-design.md
+- Build plan:   docs\superpowers\plans\2026-11-26-toastmasters-website.md
+- Install/use guide: README.md
+
+==================================================================
+4. WHAT WAS BUILT
+==================================================================
+Stack: PHP 8.1+, MySQL/MariaDB (PDO, prepared statements), vanilla CSS/JS.
+No Composer and no server installs, so it runs from a cPanel File Manager upload.
+
+Public pages: Home, Meetings, Meeting agenda, Officers, Contact, Log in, Register.
+Members: "My roles" page (upcoming roles).
+
+Admin pages:
+- Dashboard: pending approvals, next meeting and its warnings
+- Members: approve, reject, make or remove admin, delete. The last admin can't be removed.
+- Officers: each officer has a "phone shown on website" switch (off by default)
+- Club settings: venue, schedule, mission, logo, Instagram QR
+- Agenda templates: seeded with the Meeting 66 flow, with corrected wording
+- Meetings: create from a template; tabs for Details, Agenda items, Roles, Speeches, Word & phrase; Publish/Unpublish
+
+Agenda rules (app\agenda.php):
+- Start times are calculated; displayed as "3:30 PM" (round down to the minute)
+- A parent item's duration = sum of its sub-items
+- Prepared speech block = each speech's max time + 2:00 intro per speech (can be overridden)
+- "Per person" items = time x number of people in the role
+- Timing cards per speech: green = min, amber = halfway, red = max
+
+Warnings: overrun past the scheduled end; speech time too short; speech with no evaluator;
+per-person time mismatch; core role missing; more than 2 roles per person; empty item title;
+word or phrase with no meaning.
+Only "evaluating your own speech" is an error that blocks publishing.
+
+Exports:
+- Print/PDF: A4 page in the Meeting 66 layout, saved with the browser's "Save as PDF".
+  It shrinks a long agenda to as little as 75% to fit, and shows a warning if it still doesn't fit.
+- Word (.docx): editable, built with ZipArchive; 2 pages.
+
+Security:
+- password_hash; CSRF token on every form; output escaping
+- Session cookie HttpOnly/SameSite (Secure on HTTPS)
+- Login locks for 15 min after 5 failed attempts
+- Uploads: images only, 2 MB maximum, random file names
+- .htaccess blocks app/, install/, tests/, docs/ and config files, and forces HTTPS
+
+==================================================================
+5. TESTING DONE
+==================================================================
+- php tests\run.php -> PASS 24 / FAIL 0 (agenda maths, validation, helpers, DOCX)
+- Local PHP 8.3 + MariaDB 11.4 (portable copies in the session scratchpad):
+  * Setup page works once, then locks
+  * Pending users can't log in
+  * A pending user opening an admin page is sent to the login page
+  * A form sent without its CSRF token is refused (400)
+  * Login locks after 5 failed attempts
+  * Uploads of a .php file or an image over 2 MB are refused
+  * The last admin can't be demoted
+- Meeting 67 entered with Meeting 66's people raised the expected warnings
+  (overrun, no evaluator, role overload). Self-evaluation disabled Publish.
+- Edge print-to-PDF = 2 A4 pages; Word opened the .docx = 2 pages
+- dist\toastmasters-site.zip extracted to a clean folder with a fresh database -> setup works
+- Bugs found and fixed while testing:
+  * speech start times ignored the intro before each speech
+  * a PHP warning appeared after login
+  * page 1 overflowed in the PDF and in Word
+
+==================================================================
+6. DEPLOYMENT - STILL TO DO (by the user)
+==================================================================
+Claude can't log in to cPanel (the link given was a browser session link).
+DNS check: hsenidtoastmaster.com.lk did not resolve on 26 Nov 2026.
+Hosting server IP: 49.12.121.200.
+
+1) Register the domain and point it at the host (nameservers, or an A record to 49.12.121.200).
+2) cPanel > Domains > Create A New Domain: hsenidtoastmaster.com.lk, with its own folder
+   (e.g. public_html/hsenidtoastmaster).
+3) File Manager: upload dist\toastmasters-site.zip into that folder and Extract.
+   The zip already contains config.php with the live database settings.
+4) phpMyAdmin: import install/schema.sql, then install/seed.sql, into lamoyanl_Toastmaster.
+   Then delete the install folder from the server.
+5) SSL/TLS Status > Run AutoSSL.
+6) Open the site and create the first admin on the one-time setup page.
+7) Admin > Club settings and Officers: enter the real venue, schedule, officers, logo and QR.
+8) CHANGE THE DATABASE PASSWORD (it was shared in chat), then update config.php on the server.
+   PHP 8.1+ is needed, with the pdo_mysql, zip, mbstring and fileinfo extensions.
+
+Rebuild the zip after any change: powershell -ExecutionPolicy Bypass -File build.ps1
+(config.live.php holds the live database settings; it is git-ignored and was not committed.)
+
+==================================================================
+7. DECISIONS MADE BY CLAUDE (worth checking)
+==================================================================
+- 12-hour AM/PM times; timezone Asia/Colombo
+- Warnings never block publishing, except self-evaluation
+- Officer phone numbers are hidden on public pages unless switched on per officer
+- First admin is created by a one-time setup page, not stored in the SQL files
+- No emails in v1; members can only view
+- Speaker table on page 2 in both exports, so the agenda fits on page 1
+- The Word file has no pictures; the banner, theme image and QR appear only in the print/PDF version
+- A new agenda item must be saved before it can be placed under another item (two levels only)
+- Role holders are linked to role codes (e.g. "tmod") rather than numeric ids
+- Admins can delete members; their past roles remain without a name
+
+==================================================================
+8. FINAL CODE REVIEW (independent reviewer) AND FIXES
+==================================================================
+Result: 1 critical, 3 important, 9 minor. The critical and important ones are fixed (commit 2a9b17e).
+Tests: PASS 25 / FAIL 0. dist\toastmasters-site.zip was rebuilt after the fixes.
+
+Fixed:
+- CRITICAL: the public print/PDF and Word agendas showed every officer's phone number.
+  They now show only numbers whose "phone on website" switch is on.
+  Admins' own printouts still show all numbers (as the Meeting 66 agenda did).
+- The online meeting link accepted "javascript:" links (a script-injection risk).
+  Only http:// and https:// links are accepted now.
+- Saving the Roles or Speeches tab silently dropped people who are no longer approved members.
+  They now stay, labelled "(no longer active)".
+- uploads/.htaccess (blocks scripts in the uploads folder) was ignored by git.
+  It is now tracked, so a build from a fresh copy works.
+
+Not fixed (minor, left for later):
+- A member and a guest with the same name are not recognised as the same person.
+- Impossible dates or times (e.g. 31 Feb) show an error page instead of a form message.
+- Replaced images are not deleted from uploads/.
+- A newly added "Prepared speeches" block gets a 0:00 intro instead of 2:00 (the seeded template has 2:00).
+- If more than one speech block exists, each lists all speeches.
+- The site forces HTTPS immediately, so run AutoSSL before the first visit (README step order).
+- There is no extra lock on the app/ folder if the host lacks mod_rewrite.
+- The database time zone is fixed at +05:30.
+- GIF uploads are allowed.
+- Forged member IDs in admin forms cause an error page (admins only).
+
+==================================================================
+9. OPEN ITEMS
+==================================================================
+- The site is not live yet: see section 6.
+- The branch feature/site is not merged into main and has not been pushed anywhere.
