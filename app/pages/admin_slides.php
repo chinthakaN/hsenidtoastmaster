@@ -22,7 +22,13 @@ if (is_post()) {
         redirect('admin_slides');
     }
     if ($action === 'order') {
-        $ids = array_values(array_filter(array_map('intval', post_arr('ids'))));
+        $ids = array_values(array_unique(array_filter(array_map('intval', post_arr('ids')))));
+        // Slides missing from the posted list (added in another tab) keep their order after these.
+        foreach (array_map('intval', array_column(q_all('SELECT id FROM home_slides ORDER BY sort_order, id'), 'id')) as $known) {
+            if (!in_array($known, $ids, true)) {
+                $ids[] = $known;
+            }
+        }
         foreach ($ids as $i => $sid) {
             q('UPDATE home_slides SET sort_order = ? WHERE id = ?', [($i + 1) * 10, $sid]);
         }

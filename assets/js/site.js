@@ -76,6 +76,8 @@ document.addEventListener('DOMContentLoaded', () => {
         form.insertBefore(i, btn);
       });
       form.hidden = false;
+      // Up/down would reload the page and lose the unsaved drag order.
+      list.querySelectorAll('button[name="dir"]').forEach((b) => { b.disabled = true; b.title = 'Save the order first'; });
     });
   });
 });
@@ -154,8 +156,9 @@ document.addEventListener('DOMContentLoaded', () => {
         pauseBtn.classList.toggle('is-stopped', stop);
       });
     }
-    root.addEventListener('mouseenter', () => hold('hover', true));
-    root.addEventListener('mouseleave', () => hold('hover', false));
+    // Hover pause for real mice only: a touch tap fires a compatibility mouseenter with no mouseleave.
+    root.addEventListener('pointerenter', (ev) => { if (ev.pointerType === 'mouse') hold('hover', true); });
+    root.addEventListener('pointerleave', (ev) => { if (ev.pointerType === 'mouse') hold('hover', false); });
     root.addEventListener('focusin', () => hold('focus', true));
     root.addEventListener('focusout', (ev) => { if (!root.contains(ev.relatedTarget)) hold('focus', false); });
     document.addEventListener('visibilitychange', () => hold('hidden', document.hidden));

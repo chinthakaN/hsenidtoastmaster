@@ -28,7 +28,7 @@ Design: `docs/superpowers/specs/2026-11-26-toastmasters-website-design.md`
 - **Print / PDF:** *Print / PDF* opens the A4 agenda; use the browser's *Save as PDF* with *Background graphics* on.
 - **Word:** *Word (.docx)* downloads an editable copy.
 - **Publish:** makes the agenda visible on the public site.
-- **Home slides:** Admin → *Home slides* manages the slider at the top of the home page: upload a photo (PNG/JPG/WEBP, up to 5 MB, best 1920 × 800), optionally add a heading, text and a button link, and optional *show from / until* dates for announcements. Drag slides to reorder, then *Save order*. With no slides showing, the plain banner appears.
+- **Home slides:** Admin → *Home slides* manages the slider at the top of the home page: upload a photo (PNG/JPG/WEBP, up to 5 MB, best 1920 × 800), optionally add a heading, text and a button link, and optional *show from / until* dates for announcements. Drag slides to reorder, then *Save order*. When none of your slides is showing, three built-in default slides (club artwork in `assets/img/slides/`) appear instead.
 
 ## Development
 

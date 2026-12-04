@@ -4,7 +4,7 @@ $labels = ['showing' => 'Showing', 'scheduled' => 'Scheduled', 'expired' => 'Exp
 $editing = (int)$form['id'] > 0;
 ?>
 <h1>Home slides</h1>
-<p class="muted">Photos and announcements shown in the slider at the top of the home page. Slides change every 6 seconds. With no slides showing, the home page shows the plain club banner.</p>
+<p class="muted">Photos and announcements shown in the slider at the top of the home page. Slides change every 6 seconds. When no slide of yours is showing, three built-in default slides appear instead.</p>
 
 <?php if ($slides): ?>
 <section class="card" style="margin-bottom:22px">
@@ -17,7 +17,7 @@ $editing = (int)$form['id'] > 0;
         <div class="slide-meta">
           <strong><?= e($s['heading'] ?: '(photo only)') ?></strong>
           <span class="badge badge-slide-<?= e($st) ?>"><?= e($labels[$st]) ?></span>
-          <div class="muted small">
+          <div class="muted slide-note">
             <?php if ($s['show_from'] || $s['show_until']): ?>
               <?= $s['show_from'] ? 'From ' . e(nice_date($s['show_from'], 'j M Y')) : 'Now' ?> – <?= $s['show_until'] ? e(nice_date($s['show_until'], 'j M Y')) : 'no end date' ?>
             <?php else: ?>No dates<?php endif; ?>
@@ -60,7 +60,7 @@ $editing = (int)$form['id'] > 0;
     <legend>Image<?= $editing ? '' : ' (required)' ?></legend>
     <?php if ($form['image']): ?><img class="thumb slide-thumb" src="<?= e(upload_url($form['image'])) ?>" alt="Current image"><span class="muted">Choose a new file only to replace it.</span><?php endif; ?>
     <input type="file" name="image" accept="image/png,image/jpeg,image/webp"<?= $editing ? '' : ' required' ?>>
-    <p class="muted small">PNG, JPG or WEBP, up to 5 MB. Best size: 1920 × 800 (landscape). Keep the main subject near the centre.</p>
+    <p class="muted slide-note">PNG, JPG or WEBP, up to 5 MB. Best size: 1920 × 800 (landscape). Keep the main subject near the centre.</p>
   </fieldset>
   <label>Heading <span class="muted">(leave empty for a photo-only slide; it then shows the club name)</span>
     <input name="heading" value="<?= e($form['heading']) ?>" maxlength="120"></label>
