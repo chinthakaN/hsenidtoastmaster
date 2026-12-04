@@ -9,6 +9,7 @@ $links = [
     'admin_officers' => 'Officers',
     'admin_templates' => 'Agenda templates',
     'admin_club' => 'Club settings',
+    'admin_slides' => 'Home slides',
 ];
 $curGroup = $cur === 'admin_meeting_edit' ? 'admin_meetings' : ($cur === 'admin_template_edit' ? 'admin_templates' : $cur);
 ob_start(); ?>

@@ -1,3 +1,4 @@
+<?php if (!empty($slides)): require __DIR__ . '/_slider.php'; else: ?>
 <section class="hero">
   <h1><?= e($club['name']) ?></h1>
   <p><?= e($club['about_text'] ?: 'A Toastmasters club where members build confidence in speaking and leadership.') ?></p>
@@ -6,6 +7,7 @@
     <?php if (!current_user()): ?><a class="btn btn-secondary" href="<?= e(url('register')) ?>">Join the club website</a><?php endif; ?>
   </div>
 </section>
+<?php endif; ?>
 
 <div class="grid grid-2">
   <section class="card next-meeting">

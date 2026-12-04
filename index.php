@@ -8,7 +8,7 @@ const PAGES = [
     'agenda_print', 'agenda_docx', 'my_roles',
     // admin
     'admin', 'admin_users', 'admin_club', 'admin_officers', 'admin_templates', 'admin_template_edit',
-    'admin_meetings', 'admin_meeting_edit',
+    'admin_meetings', 'admin_meeting_edit', 'admin_slides',
 ];
 
 $page = $_GET['page'] ?? 'home';
