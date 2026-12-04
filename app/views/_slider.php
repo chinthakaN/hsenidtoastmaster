@@ -3,12 +3,13 @@
 $n = count($slides);
 ?>
 <section class="slider<?= $n > 1 ? ' has-controls' : '' ?>" data-slider tabindex="-1" aria-roledescription="carousel" aria-label="Club highlights">
+  <h1 class="visually-hidden"><?= e($club['name']) ?></h1>
   <div class="slider-track" aria-live="off">
-    <?php foreach ($slides as $i => $s): $hTag = $i === 0 ? 'h1' : 'h2'; ?>
+    <?php foreach ($slides as $i => $s): $hTag = 'h2'; ?>
       <article class="slide<?= $i === 0 ? ' is-active' : '' ?>" aria-roledescription="slide" aria-label="<?= $i + 1 ?> of <?= $n ?>"<?= $i === 0 ? '' : ' aria-hidden="true" inert' ?>>
         <?php /* Caption carries the meaning, so the image is decorative. Later images load from data-src via site.js. */ ?>
         <img class="slide-img" alt="" decoding="async"
-             <?= $i === 0 ? 'src="' . e(upload_url($s['image'])) . '" fetchpriority="high"' : 'data-src="' . e(upload_url($s['image'])) . '"' ?>>
+             <?= $i === 0 ? 'src="' . e(slide_src($s)) . '" fetchpriority="high"' : 'data-src="' . e(slide_src($s)) . '"' ?>>
         <div class="slide-shade" aria-hidden="true"></div>
         <div class="slide-caption">
           <?php if ($s['heading']): ?>

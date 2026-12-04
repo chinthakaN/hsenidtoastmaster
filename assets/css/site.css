@@ -172,7 +172,7 @@ legend { font-weight: 700; padding: 0 6px; }
 .drag-handle { cursor: grab; color: var(--muted); font-weight: 700; letter-spacing: -2px; user-select: none; }
 .slide-meta .badge { margin-left: 6px; }
 .slide-order-form { margin-top: 14px; }
-.small { font-size: .86rem; }
+.slide-note { font-size: .86rem; }
 .slide-thumb { max-height: 120px; }
 .badge-slide-showing { background: #e8f5ee; color: var(--ok); }
 .badge-slide-scheduled { background: var(--navy-light); color: var(--navy); }
@@ -241,3 +241,4 @@ legend { font-weight: 700; padding: 0 6px; }
 .slider-pause.is-stopped .i-pause { display: none; }
 .slider-pause.is-stopped .i-play { display: block; }
 .slider-pause[hidden] { display: none; }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

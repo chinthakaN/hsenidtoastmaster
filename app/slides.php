@@ -35,6 +35,9 @@ function slide_errors(array $in): array
     if ($v('button_url') !== '' && !is_http_url($v('button_url'))) {
         $err[] = 'Links must start with http:// or https://.';
     }
+    if (mb_strlen($v('button_url')) > 255) {
+        $err[] = 'The button link can be at most 255 characters.';
+    }
     $from = $v('show_from');
     $until = $v('show_until');
     if (($from !== '' && !is_ymd($from)) || ($until !== '' && !is_ymd($until))) {
@@ -77,4 +80,31 @@ function showing_slides(): array
         return [];
     }
     return array_values(array_filter($all, fn($s) => slide_is_showing($s, $today)));
+}
+
+/** Image URL for a slide: built-in slides carry 'src', uploaded ones an 'image' file name. */
+function slide_src(array $s): string
+{
+    return !empty($s['src']) ? (string)$s['src'] : upload_url($s['image'] ?? null);
+}
+
+/**
+ * Built-in slides shown when no admin slide is showing (original artwork in assets/img/slides).
+ * The first has no heading, so it shows the club name, description and the usual buttons.
+ */
+function default_slides(array $club): array
+{
+    $schedule = trim((string)($club['meeting_schedule'] ?? ''));
+    $blank = ['image' => null, 'heading' => '', 'body' => '', 'button_label' => '', 'button_url' => ''];
+    return [
+        ['src' => asset('assets/img/slides/default-1.svg')] + $blank,
+        ['src' => asset('assets/img/slides/default-2.svg'),
+            'heading' => 'Find your voice',
+            'body' => 'Every meeting is a safe stage to practise speaking, get friendly feedback and grow as a leader.',
+            'button_label' => 'See our meetings', 'button_url' => url('meetings')] + $blank,
+        ['src' => asset('assets/img/slides/default-3.svg'),
+            'heading' => 'Guests are always welcome',
+            'body' => 'Come and watch a meeting — no need to speak unless you want to.' . ($schedule !== '' ? " Meeting times: $schedule." : ''),
+            'button_label' => 'Get in touch', 'button_url' => url('contact')] + $blank,
+    ];
 }

@@ -30,3 +30,19 @@ t('upload_error_message_server_limit', function () {
     eq(upload_error_message(UPLOAD_ERR_FORM_SIZE, 5 * 1048576), 'Images must be 5 MB or smaller.');
     ok(str_contains(upload_error_message(UPLOAD_ERR_PARTIAL, 5 * 1048576), 'try again'));
 });
+t('slide_errors_url_too_long', fn() => ok(in_array('The button link can be at most 255 characters.', slide_errors(['button_label' => 'Go', 'button_url' => 'https://example.com/' . str_repeat('a', 240)] + $base), true)));
+t('slide_src_upload_and_builtin', function () {
+    ok(str_ends_with(slide_src(['image' => 'abc.jpg']), '/uploads/abc.jpg'), 'uploaded slide uses uploads/');
+    eq(slide_src(['src' => '/assets/img/slides/x.svg', 'image' => null]), '/assets/img/slides/x.svg');
+});
+t('default_slides_shape', function () {
+    $d = default_slides(['meeting_schedule' => '1st and 3rd Thursday']);
+    eq(count($d), 3);
+    foreach ($d as $i => $s) {
+        ok(str_contains($s['src'], '/assets/img/slides/default-' . ($i + 1) . '.svg'), "slide $i src");
+        ok(is_file(APP_ROOT . '/assets/img/slides/default-' . ($i + 1) . '.svg'), "slide $i file exists");
+        eq(($s['button_label'] ?? '') === '', ($s['button_url'] ?? '') === '', "slide $i button pair");
+    }
+    eq($d[0]['heading'], '', 'first default slide shows the club name');
+    ok(str_contains($d[2]['body'], '1st and 3rd Thursday'), 'guest slide mentions the schedule');
+});

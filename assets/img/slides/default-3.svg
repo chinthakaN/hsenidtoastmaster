@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 800" preserveAspectRatio="xMidYMid slice">
+  <!-- Original artwork: a welcoming audience facing a warm stage light. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#021827"/><stop offset=".6" stop-color="#0c4a52"/><stop offset="1" stop-color="#1b6b5c"/>
+    </linearGradient>
+    <radialGradient id="sun" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#f2df74" stop-opacity=".85"/><stop offset=".5" stop-color="#f2df74" stop-opacity=".25"/><stop offset="1" stop-color="#f2df74" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1920" height="800" fill="url(#bg)"/>
+  <circle cx="1480" cy="250" r="300" fill="url(#sun)"/>
+  <g fill="#03141f">
+    <g opacity=".55">
+      <circle cx="1030" cy="560" r="34"/><rect x="986" y="592" width="88" height="140" rx="40"/>
+      <circle cx="1160" cy="550" r="36"/><rect x="1114" y="584" width="92" height="150" rx="42"/>
+      <circle cx="1300" cy="555" r="34"/><rect x="1256" y="587" width="88" height="145" rx="40"/>
+      <circle cx="1440" cy="545" r="37"/><rect x="1393" y="580" width="94" height="152" rx="42"/>
+      <circle cx="1580" cy="552" r="35"/><rect x="1535" y="585" width="90" height="148" rx="40"/>
+      <circle cx="1720" cy="558" r="34"/><rect x="1676" y="590" width="88" height="142" rx="40"/>
+      <circle cx="1850" cy="548" r="36"/><rect x="1804" y="582" width="92" height="150" rx="42"/>
+    </g>
+    <circle cx="1100" cy="660" r="42"/><rect x="1046" y="700" width="108" height="140" rx="48"/>
+    <circle cx="1270" cy="655" r="44"/><rect x="1214" y="697" width="112" height="140" rx="50"/>
+    <!-- raised hand -->
+    <path d="M1300 700 C1330 610 1350 540 1370 470" stroke="#03141f" stroke-width="30" stroke-linecap="round" fill="none"/>
+    <circle cx="1374" cy="455" r="22"/>
+    <circle cx="1440" cy="650" r="43"/><rect x="1385" y="692" width="110" height="140" rx="48"/>
+    <circle cx="1610" cy="660" r="42"/><rect x="1556" y="700" width="108" height="140" rx="48"/>
+    <circle cx="1780" cy="652" r="44"/><rect x="1724" y="694" width="112" height="140" rx="50"/>
+  </g>
+  <g fill="#f2df74" opacity=".6"><circle cx="1210" cy="180" r="5"/><circle cx="1700" cy="120" r="6"/><circle cx="1820" cy="330" r="4"/><circle cx="1130" cy="330" r="4"/></g>
+  <g fill="#ffffff" opacity=".05"><circle cx="300" cy="180" r="150"/><circle cx="620" cy="620" r="200"/></g>
+</svg>
