@@ -232,3 +232,12 @@ legend { font-weight: 700; padding: 0 6px; }
 .slide-actions button.btn-secondary:hover:not(:disabled) { background: var(--navy-light); }
 .slide-actions button.btn-danger { background: var(--err); }
 .slide-actions .btn-small { padding: 6px 11px; }
+.slider-pause { position: absolute; z-index: 3; right: 16px; bottom: 12px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .4); cursor: pointer;
+  background: rgba(255, 255, 255, .14); display: grid; place-items: center; padding: 0; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: background .2s; }
+.slider-pause:hover { background: rgba(255, 255, 255, .28); }
+.slider-pause:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.slider-pause .i-pause { width: 10px; height: 12px; border-left: 3px solid #fff; border-right: 3px solid #fff; }
+.slider-pause .i-play { display: none; width: 0; height: 0; margin-left: 3px; border-left: 11px solid #fff; border-top: 7px solid transparent; border-bottom: 7px solid transparent; }
+.slider-pause.is-stopped .i-pause { display: none; }
+.slider-pause.is-stopped .i-play { display: block; }
+.slider-pause[hidden] { display: none; }

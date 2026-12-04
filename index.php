@@ -22,6 +22,12 @@ if ($page !== 'setup' && !admin_exists()) {
 }
 
 if (is_post()) {
+    // A body over post_max_size reaches PHP with $_POST and $_FILES emptied.
+    if (!$_POST && !$_FILES && (int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+        http_response_code(413);
+        exit('The file you sent is larger than the web server allows (' . e((string)ini_get('post_max_size'))
+            . '). Go back and choose a smaller image.');
+    }
     csrf_check();
 }
 

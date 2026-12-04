@@ -25,3 +25,8 @@ t('status_values', function () use ($s) {
     eq(slide_status($s('1'), '2026-12-04'), 'showing');
 });
 t('slide_errors_invalid_utf8', fn() => ok(in_array('The text contains characters that could not be read. Please retype it.', slide_errors(['heading' => "Contest \x96 12 Dec"] + $base), true)));
+t('upload_error_message_server_limit', function () {
+    ok(str_contains(upload_error_message(UPLOAD_ERR_INI_SIZE, 5 * 1048576), 'server'), 'INI_SIZE mentions the server limit');
+    eq(upload_error_message(UPLOAD_ERR_FORM_SIZE, 5 * 1048576), 'Images must be 5 MB or smaller.');
+    ok(str_contains(upload_error_message(UPLOAD_ERR_PARTIAL, 5 * 1048576), 'try again'));
+});

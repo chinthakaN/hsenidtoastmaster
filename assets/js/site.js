@@ -80,20 +80,27 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 
-// Home page slider: cross-fade, 6 s auto-advance, pause on hover/focus/hidden tab,
-// arrows, dots, ←/→ keys, touch swipe. No auto-advance with reduced motion.
+// Home page slider: cross-fade, 6 s auto-advance, pause on hover/focus/hidden tab or the
+// Pause button, arrows, dots, ←/→ keys, touch swipe. No auto-advance with reduced motion.
+// Images after the first carry data-src and load when their slide (or the one before it) shows.
 document.addEventListener('DOMContentLoaded', () => {
   const DELAY = 6000;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll('[data-slider]').forEach((root) => {
     const slides = [...root.querySelectorAll('.slide')];
     const dots = [...root.querySelectorAll('.slider-dot')];
+    const track = root.querySelector('.slider-track');
+    const pauseBtn = root.querySelector('.slider-pause');
     if (slides.length < 2) return;
     root.style.setProperty('--slide-ms', DELAY + 'ms');
     let cur = 0;
     let timer = null;
-    let hold = 0; // reasons to pause: hover, focus, hidden tab
+    const why = new Set(); // pause reasons: hover, focus, hidden, user
 
+    const load = (i) => {
+      const img = slides[i % slides.length].querySelector('img[data-src]');
+      if (img) { img.src = img.dataset.src; img.removeAttribute('data-src'); }
+    };
     const restartProgress = () => {
       const bar = dots[cur] && dots[cur].querySelector('span');
       if (!bar) return;
@@ -101,43 +108,57 @@ document.addEventListener('DOMContentLoaded', () => {
       void bar.offsetWidth; // restart the CSS animation
       bar.style.animation = '';
     };
+    const playing = () => !reduce && why.size === 0;
     const schedule = () => {
       clearTimeout(timer);
-      timer = null;
-      if (reduce || hold > 0) return;
-      timer = setTimeout(() => go(cur + 1), DELAY);
+      timer = playing() ? setTimeout(() => go(cur + 1), DELAY) : null;
+      root.classList.toggle('is-paused', !playing());
+      if (track) track.setAttribute('aria-live', playing() ? 'off' : 'polite');
+    };
+    const hold = (reason, on) => {
+      const had = why.size;
+      on ? why.add(reason) : why.delete(reason);
+      if (had && !why.size) restartProgress();
+      schedule();
     };
     const go = (i) => {
       const next = (i + slides.length) % slides.length;
       if (next !== cur) {
-        slides[cur].classList.remove('is-active');
-        slides[cur].setAttribute('aria-hidden', 'true');
-        slides[cur].inert = true;
+        load(next);
+        const old = slides[cur];
+        if (old.contains(document.activeElement)) root.focus({ preventScroll: true }); // keep keyboard users in the slider
+        old.classList.remove('is-active');
+        old.setAttribute('aria-hidden', 'true');
+        old.inert = true;
         dots[cur] && dots[cur].removeAttribute('aria-current');
         cur = next;
         slides[cur].classList.add('is-active');
         slides[cur].removeAttribute('aria-hidden');
         slides[cur].inert = false;
         dots[cur] && dots[cur].setAttribute('aria-current', 'true');
-        const img = slides[cur].querySelector('img[loading="lazy"]');
-        const after = slides[(cur + 1) % slides.length].querySelector('img[loading="lazy"]');
-        if (img) img.loading = 'eager';
-        if (after) after.loading = 'eager'; // warm up the next one
       }
+      load(cur + 1); // warm up the next image
       restartProgress();
       schedule();
     };
-    const pause = () => { hold++; root.classList.add('is-paused'); clearTimeout(timer); timer = null; };
-    const resume = () => { hold = Math.max(0, hold - 1); if (hold === 0) { root.classList.remove('is-paused'); restartProgress(); schedule(); } };
 
     root.querySelector('.slider-prev')?.addEventListener('click', () => go(cur - 1));
     root.querySelector('.slider-next')?.addEventListener('click', () => go(cur + 1));
     dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
-    root.addEventListener('mouseenter', pause);
-    root.addEventListener('mouseleave', resume);
-    root.addEventListener('focusin', (ev) => { if (!root.contains(ev.relatedTarget)) pause(); });
-    root.addEventListener('focusout', (ev) => { if (!root.contains(ev.relatedTarget)) resume(); });
-    document.addEventListener('visibilitychange', () => (document.hidden ? pause() : resume()));
+    if (pauseBtn) {
+      if (reduce) pauseBtn.hidden = true;
+      pauseBtn.addEventListener('click', () => {
+        const stop = !why.has('user');
+        hold('user', stop);
+        pauseBtn.setAttribute('aria-label', stop ? 'Play slideshow' : 'Pause slideshow');
+        pauseBtn.classList.toggle('is-stopped', stop);
+      });
+    }
+    root.addEventListener('mouseenter', () => hold('hover', true));
+    root.addEventListener('mouseleave', () => hold('hover', false));
+    root.addEventListener('focusin', () => hold('focus', true));
+    root.addEventListener('focusout', (ev) => { if (!root.contains(ev.relatedTarget)) hold('focus', false); });
+    document.addEventListener('visibilitychange', () => hold('hidden', document.hidden));
     root.addEventListener('keydown', (ev) => {
       if (ev.key === 'ArrowLeft') { ev.preventDefault(); go(cur - 1); }
       if (ev.key === 'ArrowRight') { ev.preventDefault(); go(cur + 1); }

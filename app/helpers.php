@@ -130,6 +130,19 @@ function nice_date(?string $d, string $fmt = 'l, j F Y'): string
     return $d ? date($fmt, strtotime($d)) : '';
 }
 
+/** User-facing message for a PHP upload error code. */
+function upload_error_message(int $code, int $maxBytes): string
+{
+    $mb = (int)round($maxBytes / 1048576);
+    return match ($code) {
+        UPLOAD_ERR_INI_SIZE => 'This image is larger than the web server allows (' . ini_get('upload_max_filesize')
+            . "). Make it smaller, or ask the site admin to raise the server upload limit to at least $mb MB.",
+        UPLOAD_ERR_FORM_SIZE => "Images must be $mb MB or smaller.",
+        UPLOAD_ERR_PARTIAL => 'The upload was interrupted. Please try again.',
+        default => 'The upload failed on the server. Please try again, or tell the site admin.',
+    };
+}
+
 /**
  * Save an uploaded image. Returns the stored file name, null when no file was sent.
  * Throws InvalidArgumentException with a user-facing message on bad files.
@@ -142,7 +155,7 @@ function save_upload(string $field, int $maxBytes = 2 * 1024 * 1024, array $allo
     }
     $mb = (int)round($maxBytes / 1048576);
     if ($f['error'] !== UPLOAD_ERR_OK) {
-        throw new InvalidArgumentException("The upload failed. Images must be $mb MB or smaller.");
+        throw new InvalidArgumentException(upload_error_message((int)$f['error'], $maxBytes));
     }
     if ($f['size'] > $maxBytes) {
         throw new InvalidArgumentException("Images must be $mb MB or smaller.");

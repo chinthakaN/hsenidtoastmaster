@@ -3,11 +3,12 @@
 $n = count($slides);
 ?>
 <section class="slider<?= $n > 1 ? ' has-controls' : '' ?>" data-slider tabindex="-1" aria-roledescription="carousel" aria-label="Club highlights">
-  <div class="slider-track">
+  <div class="slider-track" aria-live="off">
     <?php foreach ($slides as $i => $s): $hTag = $i === 0 ? 'h1' : 'h2'; ?>
       <article class="slide<?= $i === 0 ? ' is-active' : '' ?>" aria-roledescription="slide" aria-label="<?= $i + 1 ?> of <?= $n ?>"<?= $i === 0 ? '' : ' aria-hidden="true" inert' ?>>
-        <img class="slide-img" src="<?= e(upload_url($s['image'])) ?>" alt="<?= e($s['heading'] ?: $club['name']) ?>"
-             <?= $i === 0 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"' ?> decoding="async">
+        <?php /* Caption carries the meaning, so the image is decorative. Later images load from data-src via site.js. */ ?>
+        <img class="slide-img" alt="" decoding="async"
+             <?= $i === 0 ? 'src="' . e(upload_url($s['image'])) . '" fetchpriority="high"' : 'data-src="' . e(upload_url($s['image'])) . '"' ?>>
         <div class="slide-shade" aria-hidden="true"></div>
         <div class="slide-caption">
           <?php if ($s['heading']): ?>
@@ -29,6 +30,7 @@ $n = count($slides);
     <?php endforeach; ?>
   </div>
   <?php if ($n > 1): ?>
+    <button type="button" class="slider-pause" aria-label="Pause slideshow"><span class="i-pause" aria-hidden="true"></span><span class="i-play" aria-hidden="true"></span></button>
     <button type="button" class="slider-arrow slider-prev" aria-label="Previous slide"><span aria-hidden="true">‹</span></button>
     <button type="button" class="slider-arrow slider-next" aria-label="Next slide"><span aria-hidden="true">›</span></button>
     <div class="slider-dots">

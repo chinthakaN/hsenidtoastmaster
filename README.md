@@ -17,6 +17,8 @@ Design: `docs/superpowers/specs/2026-11-26-toastmasters-website-design.md`
 9. **Updating an existing site:** upload and extract the new zip over the old files (keep `config.php` and `uploads/`), then in phpMyAdmin import any new file in `install/migrations/` once — e.g. `2026-12-04-home-slides.sql` for the home page slider.
 10. **Change the database password** in cPanel → *MySQL Databases* (it was shared in a chat), then update `config.php` on the server to match.
 
+**Upload size for home slides:** slides can be up to 5 MB, but many hosts limit uploads to 2 MB. In cPanel → *Select PHP Version* → *Options* (or *MultiPHP INI Editor*), set `upload_max_filesize` to `6M` and `post_max_size` to `8M`. If the limit is lower, the admin page says so when an image is too large.
+
 `uploads/` must be writable by PHP (cPanel default permissions 755 are fine).
 
 ## Using it
