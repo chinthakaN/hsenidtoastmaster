@@ -14,7 +14,8 @@ Design: `docs/superpowers/specs/2026-11-26-toastmasters-website-design.md`
 6. **First admin.** Open `https://hsenidtoastmaster.com.lk/` — it goes to the one-time setup page. Create the admin account. The page locks itself afterwards.
 7. **Club details.** Admin → *Club settings* (venue, schedule, logo, Instagram QR) and *Officers*.
 8. **PHP version.** cPanel → *MultiPHP Manager*: PHP 8.1 or newer, with the `pdo_mysql`, `zip`, `mbstring` and `fileinfo` extensions (on by default on most hosts).
-9. **Change the database password** in cPanel → *MySQL Databases* (it was shared in a chat), then update `config.php` on the server to match.
+9. **Updating an existing site:** upload and extract the new zip over the old files (keep `config.php` and `uploads/`), then in phpMyAdmin import any new file in `install/migrations/` once — e.g. `2026-12-04-home-slides.sql` for the home page slider.
+10. **Change the database password** in cPanel → *MySQL Databases* (it was shared in a chat), then update `config.php` on the server to match.
 
 `uploads/` must be writable by PHP (cPanel default permissions 755 are fine).
 
@@ -25,6 +26,7 @@ Design: `docs/superpowers/specs/2026-11-26-toastmasters-website-design.md`
 - **Print / PDF:** *Print / PDF* opens the A4 agenda; use the browser's *Save as PDF* with *Background graphics* on.
 - **Word:** *Word (.docx)* downloads an editable copy.
 - **Publish:** makes the agenda visible on the public site.
+- **Home slides:** Admin → *Home slides* manages the slider at the top of the home page: upload a photo (PNG/JPG/WEBP, up to 5 MB, best 1920 × 800), optionally add a heading, text and a button link, and optional *show from / until* dates for announcements. Drag slides to reorder, then *Save order*. With no slides showing, the plain banner appears.
 
 ## Development
 
