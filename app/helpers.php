@@ -134,22 +134,25 @@ function nice_date(?string $d, string $fmt = 'l, j F Y'): string
  * Save an uploaded image. Returns the stored file name, null when no file was sent.
  * Throws InvalidArgumentException with a user-facing message on bad files.
  */
-function save_upload(string $field, int $maxBytes = 2 * 1024 * 1024): ?string
+function save_upload(string $field, int $maxBytes = 2 * 1024 * 1024, array $allowed = ['png', 'jpg', 'webp', 'gif']): ?string
 {
     $f = $_FILES[$field] ?? null;
     if (!$f || ($f['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
         return null;
     }
+    $mb = (int)round($maxBytes / 1048576);
     if ($f['error'] !== UPLOAD_ERR_OK) {
-        throw new InvalidArgumentException('The upload failed. Images must be 2 MB or smaller.');
+        throw new InvalidArgumentException("The upload failed. Images must be $mb MB or smaller.");
     }
     if ($f['size'] > $maxBytes) {
-        throw new InvalidArgumentException('Images must be 2 MB or smaller.');
+        throw new InvalidArgumentException("Images must be $mb MB or smaller.");
     }
     $mime = (new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name']);
     $ext = ['image/png' => 'png', 'image/jpeg' => 'jpg', 'image/webp' => 'webp', 'image/gif' => 'gif'][$mime] ?? null;
-    if ($ext === null || @getimagesize($f['tmp_name']) === false) {
-        throw new InvalidArgumentException('Only PNG, JPG, WEBP or GIF images can be uploaded.');
+    if ($ext === null || !in_array($ext, $allowed, true) || @getimagesize($f['tmp_name']) === false) {
+        $names = array_map('strtoupper', $allowed);
+        $last = array_pop($names);
+        throw new InvalidArgumentException('Only ' . ($names ? implode(', ', $names) . ' or ' : '') . "$last images can be uploaded.");
     }
     $name = bin2hex(random_bytes(12)) . '.' . $ext;
     $dest = APP_ROOT . '/uploads/' . $name;
@@ -157,6 +160,18 @@ function save_upload(string $field, int $maxBytes = 2 * 1024 * 1024): ?string
         throw new InvalidArgumentException('Could not save the image. Check that the uploads folder is writable.');
     }
     return $name;
+}
+
+/** Deletes a stored upload by its file name (no paths accepted). */
+function delete_upload(?string $name): void
+{
+    if (!$name || basename($name) !== $name || $name[0] === '.') {
+        return;
+    }
+    $file = APP_ROOT . '/uploads/' . $name;
+    if (is_file($file)) {
+        @unlink($file);
+    }
 }
 
 /** True only for http:// or https:// links (blocks javascript:, data: and other schemes in href). */

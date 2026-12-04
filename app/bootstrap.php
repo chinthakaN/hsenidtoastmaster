@@ -19,6 +19,7 @@ require APP_ROOT . '/app/helpers.php';
 require APP_ROOT . '/app/db.php';
 require APP_ROOT . '/app/auth.php';
 require APP_ROOT . '/app/agenda.php';
+require APP_ROOT . '/app/slides.php';
 
 set_exception_handler(function (Throwable $e) {
     error_log('[toastmasters] ' . $e);
